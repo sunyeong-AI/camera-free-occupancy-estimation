@@ -2,7 +2,7 @@
 
 ## Team
 
-Sunyeong (`sunyeong-AI`) handles setup, data, and baselines. Member 2 compares models and sensor sets. Member 3 handles the app and deployment. Member 4 handles final evaluation and delivery. Remaining names and GitHub usernames are pending. The team chose its own problem.
+Sunyeong Kim (`sunyeong-AI`) handles setup, data, and baselines. Miora Gaelle Rakotoarivony compares models and sensor sets. Mehmet Ercan handles the app and deployment. Michael Yen handles final evaluation and delivery. The other GitHub usernames are pending. The team chose its own problem.
 
 ## Problem and user
 
@@ -18,13 +18,15 @@ Predict the manually recorded room count, `Room_Occupancy_Count` (0–3), from c
 
 ## Data
 
-The public CSV has 10,129 rows, 19 columns, no missing values, and no direct personal identifiers. The first row records one occupant on 2017-12-22 at 10:49:41, with S1 temperature 24.94 °C and CO₂ 390 ppm. Obtain the CSV from UCI. [UCI Room Occupancy Estimation, CC BY 4.0](https://archive.ics.uci.edu/dataset/864/room%2Boccupancy%2Bestimation)
+Manually obtain the public CSV from UCI. It has 10,129 rows, 19 columns, no missing values, and no direct personal identifiers. The first row (2017-12-22 10:49:41) records one occupant, S1 temperature 24.94 °C, and CO₂ 390 ppm. [UCI Room Occupancy Estimation, CC BY 4.0](https://archive.ics.uci.edu/dataset/864/room%2Boccupancy%2Bestimation)
 
 ## Success
 
-Use one time-ordered split for every model and sensor set. Train before 2017-12-22 15:45 (518 rows), validate from 2017-12-22 16:00 to before 2017-12-23 15:00 (2,653), and test from 2017-12-23 15:15 onward (6,900). Both 15-minute gaps together exclude 58 rows. Each split contains all four classes.
+Use the same fixed chronological split with gaps for all models and sensor sets. Fit on Train and select on Validation. Repeat stochastic runs with seeds 42, 123, and 2026 without cross-validation.
 
-On validation, require macro F1 ≥ 0.80 and above the always-empty baseline, and recall ≥ 0.70 for every class. Treat small score differences as ties. Choose the smallest qualifying set with fewer than five sensor types and a macro F1 drop ≤ 0.02 versus the same model with all eligible sensors. If only the full sensor set qualifies, retain it. If no model meets the reliability targets, conclude “not feasible as stated.” Refit the selected model and sensor set on train plus validation. Member 4 evaluates it once on test.
+On Validation, require four-class macro F1 ≥ 0.80 and above the always-empty baseline, plus recall ≥ 0.70 per class. Treat small differences as ties. Choose the smallest qualifying set with fewer than five sensor types and a macro F1 drop ≤ 0.02 against the same model with all eligible sensors. Keep all sensors if needed. If no model meets the reliability targets, conclude “not feasible as stated.”
+
+Refit preprocessing and the locked model on Train + Validation, excluding gap rows. Evaluate it once on Test. Require macro F1 ≥ 0.80 and recall ≥ 0.70 for observed classes 0, 2, and 3. Report 1-person recall as N/A and keep all four labels in predictions and the confusion matrix.
 
 ## Deployment
 
@@ -32,10 +34,11 @@ Facility managers use Gradio on a free public Hugging Face Space if available, o
 
 ## Risks
 
-- Initial training uses 518 rows (5.11%), all from part of day one. Document this in README.md and REPORT.md. Collect more labelled sessions before broader use.
-- Light may reflect a schedule. Compare sensor sets with and without light on validation.
-- CO₂ slope may leak future readings. Exclude it and use raw CO₂ only.
-- A single room limits transfer. Validate in other rooms before wider deployment.
+- Time dependence can remain after gaps, and repeated seeds measure only model variability. Validate on independent sessions.
+- Test has no 1-person cases. Collect independent examples to verify four-class reliability.
+- Light may reflect a schedule. Compare sets with and without light on Validation.
+- CO₂ slope may leak future readings. Use raw CO₂ only.
+- One room limits transfer. Validate in other rooms before wider use.
 
 ## Out of scope
 
