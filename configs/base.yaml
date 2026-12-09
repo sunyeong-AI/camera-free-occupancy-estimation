@@ -1,0 +1,81 @@
+random:
+  # Seeds control model training only. Split membership depends on time.
+  seed: 42
+  repeat_seeds: [42, 123, 2026]
+
+paths:
+  raw_data: data/raw/Occupancy_Estimation.csv
+  registry: registry
+  reports: reports
+
+split:
+  method: time_ordered_blocked
+  shuffle: false
+  # Validate the minimum gap only. The explicit boundaries already include it.
+  gap_minutes: 15
+  # Use the CSV clock with inclusive starts and exclusive ends.
+  train_start: "2017-12-22 00:00:00"
+  train_end: "2017-12-23 00:00:00"
+  validation_start: "2017-12-23 00:15:00"
+  validation_end: "2017-12-27 00:00:00"
+  test_start: "2018-01-10 00:00:00"
+  test_end: "2018-01-12 00:00:00"
+  expected_rows:
+    train: 1462
+    validation: 6593
+    test: 2045
+    excluded: 29
+
+target:
+  column: Room_Occupancy_Count
+  labels: [0, 1, 2, 3]
+
+features:
+  timestamp_columns: [Date, Time]
+  excluded_sensor_columns: [S5_CO2_Slope]
+  # Model inputs are the columns in these groups, in the order listed.
+  sensor_groups:
+    temperature: [S1_Temp, S2_Temp, S3_Temp, S4_Temp]
+    light: [S1_Light, S2_Light, S3_Light, S4_Light]
+    sound: [S1_Sound, S2_Sound, S3_Sound, S4_Sound]
+    co2: [S5_CO2]
+    pir: [S6_PIR, S7_PIR]
+
+evaluation:
+  metrics: [macro_f1, recall_per_class]
+  selection_split: validation
+  final_test_runs: 1
+  validation_labels: [0, 1, 2, 3]
+  # These success criteria apply to validation, except for the CPU time limit.
+  success:
+    min_macro_f1: 0.80
+    must_beat_always_empty: true
+    min_recall_per_class: 0.70
+    sensor_type_count_below: 5
+    max_validation_macro_f1_drop: 0.02
+    cpu_prediction_seconds_below: 5
+  test:
+    metric_labels: [0, 2, 3]
+    min_macro_f1: 0.80
+    min_recall_per_class: 0.70
+    unavailable_recall_labels: [1]
+    unavailable_recall_display: "N/A"
+    confusion_matrix_labels: [0, 1, 2, 3]
+    # Predictions use target.labels. Score all Test rows, including predictions of 1.
+
+training:
+  cross_validation: false
+  report_repeat_mean_and_variability: true
+  fit_splits: [train]
+  # Refit uses only rows assigned to these blocks. Excluded rows stay out.
+  final_refit_splits: [train, validation]
+
+models:
+  always_empty:
+    predicted_label: 0
+  logistic_regression:
+    hyperparameters: null
+  random_forest:
+    hyperparameters: null
+  pytorch_mlp:
+    hyperparameters: null
