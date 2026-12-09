@@ -1,0 +1,11 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+numpy==2.2.6
+pandas==2.2.3
+scikit-learn==1.6.1
+joblib==1.5.2
+PyYAML==6.0.2
+gradio==5.49.1
+# Use the CPU wheels on Linux and Windows and the standard macOS wheel.
+torch==2.8.0+cpu; sys_platform == "linux" or sys_platform == "win32"
+torch==2.8.0; sys_platform == "darwin"
