@@ -1,0 +1,120 @@
+{
+  "model": "logistic_regression",
+  "model_settings": {
+    "solver": "lbfgs",
+    "C": 1.0,
+    "max_iter": 1000,
+    "class_weight": null
+  },
+  "preprocessing": "StandardScaler",
+  "feature_columns": [
+    "S1_Temp",
+    "S2_Temp",
+    "S3_Temp",
+    "S4_Temp",
+    "S1_Light",
+    "S2_Light",
+    "S3_Light",
+    "S4_Light",
+    "S1_Sound",
+    "S2_Sound",
+    "S3_Sound",
+    "S4_Sound",
+    "S5_CO2",
+    "S6_PIR",
+    "S7_PIR"
+  ],
+  "model_version": "logistic-regression-b99d12e7e67543d2980afba48c2b9242",
+  "model_path": "registry/logistic-regression-b99d12e7e67543d2980afba48c2b9242/model.joblib",
+  "model_sha256": "9ed5cddf06ffe9d7bf6cea2fc42594db5d0176bd321338d74bf3fcda49ff276f",
+  "reload_predictions_match": true,
+  "converged": true,
+  "solver_iterations": [
+    47
+  ],
+  "seed": 42,
+  "uses_random_seed": false,
+  "data_path": "data/raw/Occupancy_Estimation.csv",
+  "data_sha256": "c090ee5c94b61762bfec9d22767864490b51030f98cca030f02822468db25d9c",
+  "split": {
+    "fit_block": "train",
+    "fit_rows": 1462,
+    "evaluated_block": "validation",
+    "rows": 6593,
+    "settings": {
+      "method": "time_ordered_blocked",
+      "shuffle": false,
+      "gap_minutes": 15,
+      "train_start": "2017-12-22 00:00:00",
+      "train_end": "2017-12-23 00:00:00",
+      "validation_start": "2017-12-23 00:15:00",
+      "validation_end": "2017-12-27 00:00:00",
+      "test_start": "2018-01-10 00:00:00",
+      "test_end": "2018-01-12 00:00:00",
+      "expected_rows": {
+        "train": 1462,
+        "validation": 6593,
+        "test": 2045,
+        "excluded": 29
+      }
+    }
+  },
+  "metrics": {
+    "labels": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "accuracy": 0.9890793265584711,
+    "macro_f1": 0.9213791918216554,
+    "recall_per_class": {
+      "0": 0.9998279125795905,
+      "1": 1.0,
+      "2": 0.821608040201005,
+      "3": 1.0
+    },
+    "confusion_matrix": [
+      [
+        5810,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        254,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        327,
+        71
+      ],
+      [
+        0,
+        0,
+        0,
+        130
+      ]
+    ]
+  },
+  "run_id": "0d7a21589f1446e186e7b387052a2a3b",
+  "created_at_utc": "2026-12-10T00:32:30.142838+00:00",
+  "environment": {
+    "python": "3.11.18",
+    "os": "Windows",
+    "os_release": "10",
+    "architecture": "AMD64",
+    "packages": {
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "scikit-learn": "1.6.1",
+      "scipy": "1.17.1",
+      "joblib": "1.5.2",
+      "torch": "2.8.0+cpu"
+    }
+  }
+}
