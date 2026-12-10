@@ -1,0 +1,54 @@
+# Python build and test artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local Python and Conda environments
+.venv/
+venv/
+.conda/
+condaenv.*.requirements.txt
+
+# Notebook checkpoints and IDE settings
+.ipynb_checkpoints/
+.vscode/
+.idea/
+*.swp
+
+# OS files and logs
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.log
+/logs/
+
+# Environment variables and local credentials
+.env
+.env.*
+!.env.example
+.envrc
+.netrc
+_netrc
+.pypirc
+.huggingface/
+.cache/huggingface/
+.secrets/
+credentials.json
+secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Raw inputs
+/data/raw/
+Occupancy_Estimation.csv
+Occupancy_Estimation(1).csv

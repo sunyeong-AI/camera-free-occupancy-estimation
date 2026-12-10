@@ -1,0 +1,74 @@
+# Camera-Free Room Occupancy Estimation
+
+This project studies how facility managers can estimate room occupancy without cameras. The target is a count of 0 to 3 people.
+
+**Research question:** What is the minimum sensor combination for reliable occupancy estimation?
+
+## Team
+
+| Member | Responsibilities |
+|---|---|
+| Sunyeong Kim (`sunyeong-AI`) | Project setup, data preparation, shared split, and baselines |
+| Miora Gaelle Rakotoarivony (`Gaelletheresa`) | Model and sensor comparison, model selection, and final refit |
+| Mehmet Ercan (`orcunercan`) | Model registry, Gradio app, and deployment |
+| Michael Yen (`n10046793`) | Final test evaluation, report integration, and delivery |
+
+## Setup
+
+From a terminal with Conda available, run:
+
+```sh
+git clone https://github.com/sunyeong-AI/camera-free-occupancy-estimation.git
+cd camera-free-occupancy-estimation
+conda env create --file environment.yml
+conda activate camera-free-occupancy-estimation
+```
+
+The Conda file installs Python 3.11 and the pinned runtime and development dependencies. To install the dependencies separately in the activated project environment, run `python -m pip install -r requirements-dev.txt`.
+
+## Prepare the data
+
+Download the UCI archive and extract `Occupancy_Estimation.csv`, or use the verified team copy. Place the unchanged file at `data/raw/Occupancy_Estimation.csv` from the repository root. The original CSV is excluded from Git. [UCI Room Occupancy Estimation (CC BY 4.0)](https://archive.ics.uci.edu/dataset/864/room%2Boccupancy%2Bestimation)
+
+Both baseline commands use the same fixed chronological split and sensor definitions. The exact cutoffs are in `configs/base.yaml`. The data card documents the fingerprint, split counts, gaps, and input columns. [Data card](DATA.md)
+
+## Run the baselines
+
+From the repository root with the Conda environment active and the CSV in place, run:
+
+```sh
+python -m occupancy.baseline
+python -m occupancy.logistic_regression
+```
+
+Each command writes a new JSON record under `reports/`. Logistic Regression also saves a new version of the fitted scaler and classifier under `registry/`. Its JSON records the checkpoint path, feature order, and model SHA-256.
+
+| Model | Validation Accuracy | Validation Macro F1 | Recorded run |
+|---|---:|---:|---|
+| Always-empty | 88.14% | 0.234239 | [28d969a2a0ad435e8d43009747fb5906](reports/always_empty/28d969a2a0ad435e8d43009747fb5906.json) |
+| Logistic Regression | 98.91% | 0.921379 | [0d7a21589f1446e186e7b387052a2a3b](reports/logistic_regression/0d7a21589f1446e186e7b387052a2a3b.json) |
+
+Logistic Regression improved Macro F1 on the same 6,593 Validation rows. The saved model is for the checkpoint app. Per-class results and interpretation are in the technical report. [Checkpoint Pipeline](registry/logistic-regression-b99d12e7e67543d2980afba48c2b9242/model.joblib) · [Technical report](REPORT.md#baseline-and-final-results)
+
+## Project layout
+
+```text
+SCOPE.md                  Research scope and success criteria
+DATA.md                   Data source, quality, and fixed split
+REPORT.md                 Technical report
+configs/base.yaml         Shared paths, seeds, split, features, and metrics
+occupancy/                Shared data, configuration, features, and baselines
+reports/                  Validation run records
+registry/                 Saved checkpoint Pipeline
+tests/                    Data, configuration, and baseline checks
+```
+
+## Development checks
+
+Run these commands from the repository root with the Conda environment active. The tests use small fixtures and run without the original CSV.
+
+```sh
+python -m ruff format --check .
+python -m ruff check .
+python -m pytest
+```
