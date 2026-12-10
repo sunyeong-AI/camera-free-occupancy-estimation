@@ -1,0 +1,77 @@
+"""Gradio page for the camera-free occupancy estimate.
+
+$env:MODEL_ROOT = "registry"
+$env:MODEL_VERSION = "v0001"
+python app.py
+"""
+
+import os
+
+import gradio as gr
+
+from occupancy.config import load_config
+from occupancy.predictor import InputError, Predictor, load_predictor
+from occupancy.registry import IntegrityError, ModelNotFoundError
+
+
+def build_app(predictor: Predictor, config: dict) -> gr.Interface:
+    example = config["app"]["example_input"]
+    columns = predictor.columns
+    inputs = [
+        gr.Number(
+            label=f"{column} ({predictor.units[column]})",
+            value=example.get(column),
+        )
+        for column in columns
+    ]
+
+    def estimate(*values):
+        try:
+            result = predictor.predict(dict(zip(columns, values, strict=True)))
+        except InputError as error:
+            raise gr.Error(str(error)) from None  # a clear message, no traceback
+        people = "person" if result["count"] == 1 else "people"
+        summary = (
+            f"Estimated occupancy: {result['count']} {people} "
+            f"(answered in {result['seconds']:.3f} s)"
+        )
+        scores = {
+            f"{label} {'person' if label == 1 else 'people'}": p
+            for label, p in result["probabilities"].items()
+        }
+        return summary, scores
+
+    meta = predictor.metadata
+    return gr.Interface(
+        fn=estimate,
+        inputs=inputs,
+        outputs=[
+            gr.Textbox(label="Result"),
+            gr.Label(label="Probability of each count"),
+        ],
+        title="Camera-free room occupancy estimate",
+        description=(
+            f"Model {meta['model']} {meta['version']} · sensor groups: "
+            f"{', '.join(meta['sensor_groups'])}. Enter current sensor readings."
+        ),
+        flagging_mode="never",
+    )
+
+
+def main() -> None:
+    config = load_config()
+    try:
+        predictor = load_predictor(config=config)
+    except (ModelNotFoundError, IntegrityError) as error:
+        raise SystemExit(f"Occupancy app cannot start: {error}") from None
+    host = os.environ.get("HOST", config["app"]["host"])
+    port = int(os.environ.get("PORT", config["app"]["port"]))
+    print(
+        f"Occupancy app: serving {predictor.metadata['version']} "
+        f"({predictor.metadata['model']}) on http://{host}:{port}"
+    )
+    build_app(predictor, config).launch(server_name=host, server_port=port)
+
+
+if __name__ == "__main__":
+    main()
