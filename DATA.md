@@ -76,7 +76,7 @@ The experiment was conducted in a 6 m × 4.6 m room without HVAC systems in use.
 
 ## Fixed chronological split
 
-The shared split uses the CSV clock, with inclusive starts and exclusive ends. Every model and sensor set uses the same rows.
+We verified the shared split on the CSV clock, with inclusive starts and exclusive ends. The protocol assigns the same rows to every model and sensor set.
 
 | Block | Start | End | Rows | 0 | 1 | 2 | 3 |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -96,11 +96,11 @@ The feature selector uses 15 readings in YAML order across five groups: temperat
 - `Room_Occupancy_Count` is the target and is kept separate from the inputs.
 - `S5_CO2_Slope` is excluded because UCI describes a sliding window without confirming that it uses only past readings. The project uses raw CO₂. [UCI variable information](https://archive.ics.uci.edu/dataset/864/room%2Boccupancy%2Bestimation)
 
-During selection, fit preprocessing and models on Train and use Validation for model and sensor selection. After selection, refit with the settings fixed on Train + Validation, excluding gap rows. Reserve Test for one final evaluation.
+The protocol fits preprocessing and models on Train and uses Validation for model and sensor selection. The final refit uses fixed settings and Train + Validation, excluding gap rows. Test is reserved for one final evaluation.
 
 ## Light and time of day
 
-This check uses Train and Validation only. For each row, we averaged the four lux readings for this summary and grouped rows by six-hour period and recorded occupancy. The table shows median row-average lux, with row counts in parentheses. A dash means no observations.
+This check used Train and Validation only. For each row, we averaged the four lux readings for this summary and grouped rows by six-hour period and recorded occupancy. The table shows median row-average lux, with row counts in parentheses. A dash means no observations.
 
 | CSV clock (end excluded) | 0 people | 1 person | 2 people | 3 people |
 |---|---:|---:|---:|---:|
