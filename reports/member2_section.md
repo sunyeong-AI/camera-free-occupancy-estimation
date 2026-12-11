@@ -52,4 +52,4 @@ Because light may reflect a lighting schedule or time of day rather than occupan
 
 ## AI assistance
 
-[PENDING: state how AI assistance was used for this section and the code, and confirm you can explain all of it.]
+I used Claude to assist me with checking and debugging code in `random_forest.py`, `pytorch_mlp.py`, `compare.py`, `sensors.py`, `light_check.py`, `train.py` and `refit.py`, the tests in `tests/test_models.py`, and a first draft of this section. I ran the commands personally and double checked the results against the files in `reports/`. The numbers in this section were obtained from those files. The configuration settings for the model were determined prior to training and the final decision was made as described in `SCOPE.md`. I’ve thoroughly checked this code and section and will be happy to explain further.
