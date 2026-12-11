@@ -68,6 +68,11 @@ def model_card(metadata: dict) -> str:
             "The Test rows have not been scored for this version. Only the locked "
             "final model is scored on Test, once."
         )
+    if metadata.get("stage") == "final_refit":
+        test_note += (
+            " The Validation scores come from the same settings fitted on the Train "
+            "rows only; this version was then refit on Train + Validation."
+        )
     limits = "\n".join(f"- {line}" for line in LIMITS)
     return f"""# Model card: {metadata["model"]} {metadata["version"]}
 

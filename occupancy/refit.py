@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 from occupancy.baseline import save_run_record
+from occupancy.checkpoint import register_refit
 from occupancy.compare import columns_for
 from occupancy.config import load_config
 from occupancy.data import PROJECT_ROOT, load_data, sha256_file
@@ -91,6 +92,9 @@ def main():
     print(json.dumps({"sensor_groups": groups}, indent=2))
     print(f"Run record: {record.relative_to(PROJECT_ROOT)}")
     print(f"Model: {model.relative_to(PROJECT_ROOT)}")
+    # Also save the refit as a numbered version with metadata and a model card.
+    version = register_refit(record)
+    print(f"Registry version: {version.relative_to(PROJECT_ROOT).as_posix()}")
 
 
 if __name__ == "__main__":
