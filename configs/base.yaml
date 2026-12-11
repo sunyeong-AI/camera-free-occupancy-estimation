@@ -80,10 +80,18 @@ models:
       max_iter: 1000
       class_weight: null
   random_forest:
-    hyperparameters: null
+    hyperparameters:
+      n_estimators: 200
+      max_depth: null
+      min_samples_leaf: 1
+      class_weight: balanced
   pytorch_mlp:
-    hyperparameters: null
-
+    hyperparameters:
+      hidden_sizes: [32, 16]
+      learning_rate: 0.001
+      epochs: 200
+      batch_size: 64
+      weight_decay: 0.0
 
 app:
   # Defaults only. MODEL_ROOT and MODEL_VERSION in the environment override them.
