@@ -46,7 +46,9 @@ A per-day check (`reports/light_check_by_day.csv`) shows that 23 Dec is the only
 
 ## Locked choice
 
-[PENDING: model and sensor set, to be agreed with the team using Validation results only.]
+Following the selection rule in `SCOPE.md`, the locked choice is **Logistic Regression using the light sensor group only** (1 sensor type, 4 readings). On Validation it scored Macro F1 0.999 with recall of at least 0.70 for every count, and its Macro F1 is higher than the same model with all five groups (0.921), so it meets the 0.02 drop limit. Light + CO2, light + PIR and light + sound tie with it (within 0.001) but use more sensor types and readings, so the smallest qualifying set was chosen. Sets without light did not qualify: the best, sound + CO2 + PIR, reached Macro F1 0.706 with 2-person recall of 0.533. The choice was made on Validation data only; the Test rows have not been used.
+
+Because light may reflect a lighting schedule or time of day rather than occupancy, and the evidence for separating 0 to 3 people comes from one Validation day, this result is a research limitation and not proof that light alone is enough in other rooms or lighting conditions.
 
 ## AI assistance
 
