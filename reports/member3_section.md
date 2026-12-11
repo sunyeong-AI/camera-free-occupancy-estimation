@@ -14,7 +14,7 @@ Then open http://127.0.0.1:7860. The app is a Gradio page. It shows one number b
 
 The app reads which model to serve from the environment, so changing the version needs no code change. If `MODEL_VERSION` is not set, it serves the newest version. Settings such as the accepted input ranges, the port, the 5-second limit and the Space name are in the `app:` section of `configs/base.yaml`.
 
-The app refuses unclear input with a short message instead of an error page: a missing value, text instead of a number, a value outside a physically plausible range (for example light below 0 lux), or a motion (PIR) reading other than 0 or 1. If the requested version does not exist, the app does not start and names the versions that do exist. If a model file does not match the hash recorded when it was saved, the app does not start and says that the file does not match. Evidence of a start line, one prediction and both messages is in `reports/app_check.txt`.
+The app refuses unclear input with a short message instead of an error page: a missing value, text instead of a number, a value outside a physically plausible range (for example light below 0 lux), or a motion (PIR) reading other than 0 or 1. If the requested version does not exist, the app does not start and names the versions that do exist. If a model file does not match the hash recorded when it was saved, the app does not start and says that the file does not match. Evidence of a start line, one prediction and both messages, on the laptop and on the Space, is in `reports/app_check.txt`.
 
 ## Which version ships
 
@@ -29,7 +29,7 @@ Because the app builds its input boxes from the model's metadata, serving the li
 
 ## Speed on a laptop CPU
 
-The plan requires an answer within 5 seconds on a laptop CPU. With v0002, a prediction took about 0.004 seconds on a Windows laptop CPU and 0.005 seconds on the Space. Every prediction checks the time against the limit. No GPU is needed.
+The plan requires an answer within 5 seconds on a laptop CPU. With v0002, a prediction took about 0.004 seconds on a Windows laptop CPU and 0.006 seconds on the Space (`reports/app_check.txt`, with screenshots in `reports/app_screens/`). The app times every prediction and shows the verdict with the answer, for example "answered in 0.006 s, within the 5 s limit"; a slower answer is marked "over" and raises a warning. `tests/test_app.py` checks the verdict on both sides of the limit. No GPU is needed.
 
 ## Publishing the Space
 
@@ -47,4 +47,4 @@ Two limits of the free Space shaped the code. A new free Gradio Space runs on Ze
 
 ## AI assistance
 
-I used Claude to help write and check `occupancy/registry.py`, `occupancy/card.py`, `occupancy/predictor.py`, `occupancy/checkpoint.py`, `occupancy/publish_space.py`, the registry hook in `occupancy/refit.py`, `app.py`, the files in `space/`, the tests in `tests/test_registry.py`, `tests/test_predictor.py`, `tests/test_checkpoint.py` and `tests/test_publish_space.py`, and a first draft of this section. I created the files myself, ran every command and checked the results. I can explain the code.
+I used Claude to help write and check `occupancy/registry.py`, `occupancy/card.py`, `occupancy/predictor.py`, `occupancy/checkpoint.py`, `occupancy/publish_space.py`, the registry hook in `occupancy/refit.py`, `app.py`, the files in `space/`, the tests in `tests/test_registry.py`, `tests/test_predictor.py`, `tests/test_checkpoint.py`, `tests/test_publish_space.py` and `tests/test_app.py`, and a first draft of this section. I created the files myself, ran every command and checked the results. I can explain the code.
