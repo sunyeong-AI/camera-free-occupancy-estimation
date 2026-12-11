@@ -5,6 +5,7 @@ python -m occupancy.refit ...    (the locked refit; registered automatically)
 """
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 import joblib
@@ -14,7 +15,12 @@ from occupancy.data import PROJECT_ROOT
 from occupancy.registry import file_sha256, save_version
 
 
-def latest_record(directory: Path, feature_columns: list[str] | None = None) -> dict:
+def latest_record(
+    directory: Path,
+    feature_columns: list[str] | None = None,
+    *,
+    matches: Callable[[dict], bool] | None = None,
+) -> dict:
     """Return the newest JSON run record, optionally with these input columns."""
     records = [
         json.loads(path.read_text(encoding="utf-8"))
@@ -22,6 +28,8 @@ def latest_record(directory: Path, feature_columns: list[str] | None = None) -> 
     ]
     if feature_columns is not None:
         records = [r for r in records if r.get("feature_columns") == feature_columns]
+    if matches is not None:
+        records = [r for r in records if matches(r)]
     if not records:
         raise FileNotFoundError(f"No matching run records in {Path(directory).name}")
     return max(records, key=lambda record: record["created_at_utc"])
@@ -79,10 +87,32 @@ def register_refit(record_path: Path) -> Path:
     refit = json.loads(Path(record_path).read_text(encoding="utf-8"))
     if refit["model"] == "pytorch_mlp":
         raise ValueError("The app serves scikit-learn models with predict_proba only.")
+
     # The refit itself is not scored; use the Train-only run with the same inputs.
-    validation_run = latest_record(reports / refit["model"], refit["feature_columns"])
-    if validation_run["model_settings"] != refit["model_settings"]:
-        raise ValueError("No Validation run with the same model settings as the refit")
+    def matches_refit(run: dict) -> bool:
+        split = run["split"]
+        settings = refit["split"]["settings"]
+        return (
+            all(
+                run[key] == refit[key]
+                for key in ("model", "model_settings", "data_sha256", "seed")
+            )
+            and split["fit_block"] == "train"
+            and split["evaluated_block"] == "validation"
+            and split["settings"] == settings
+            and split["fit_rows"] == settings["expected_rows"]["train"]
+            and split["rows"] == settings["expected_rows"]["validation"]
+            and run["metrics"]["labels"] == config["evaluation"]["validation_labels"]
+        )
+
+    try:
+        validation_run = latest_record(
+            reports / refit["model"], refit["feature_columns"], matches=matches_refit
+        )
+    except FileNotFoundError as error:
+        raise ValueError(
+            "No Validation run matches this refit's inputs, settings, data, and seed."
+        ) from error
     metadata = {
         **_metadata(refit, validation_run["metrics"], config, reports),
         "stage": "final_refit",
