@@ -1,14 +1,18 @@
-Evidence that the app runs locally (Windows, PowerShell, from the repository root)
+Evidence that the app runs (model v0002)
+
+v0002: Logistic Regression, light sensor group only (4 inputs), refit on Train + Validation
+
+LOCAL (Windows laptop, PowerShell, from the repository root)
 
 1. Start line
 $env:MODEL_VERSION = "v0002"; python app.py
 Occupancy app: serving v0002 (logistic_regression) on http://127.0.0.1:7860
 
 2. One prediction (the example light readings shown in the app)
-Model v0002: Logistic Regression, light sensor group only (4 inputs), refit on Train + Validation
 Inputs: S1_Light 156, S2_Light 244, S3_Light 81, S4_Light 63 (lux)
 Result: Estimated occupancy: 2 people (answered in 0.004 s)
 Probabilities: 2 people 97%, 3 people 2%, 1 person 1%, 0 people 0%
+(Recorded before the app added the time-limit verdict to the result line.)
 
 3. Invalid input (S1_Light set to -5)
 Error: S1_Light must be between 0 and 2000 lux, got -5.
@@ -16,3 +20,18 @@ Error: S1_Light must be between 0 and 2000 lux, got -5.
 4. Missing model (MODEL_VERSION set to a version that does not exist)
 $env:MODEL_VERSION = "v9999"; python app.py
 Occupancy app cannot start: Model version v9999 not found in registry; available: v0001, v0002
+
+PUBLIC SPACE (https://huggingface.co/spaces/ORCUNERCAN/camera-free-occupancy)
+Hugging Face free tier, ZeroGPU hardware, Python 3.10, MODEL_VERSION=v0002, 11 December 2026
+
+5. Container log start line
+Occupancy app: serving v0002 (logistic_regression) on http://0.0.0.0:7860
+
+6. One prediction (same inputs as item 2)
+Result: Estimated occupancy: 2 people (answered in 0.006 s, within the 5 s limit)
+Probabilities: 2 people 97%, 3 people 2%, 1 person 1%, 0 people 0%
+Screenshot: reports/app_screens/space_v0002_prediction.png
+
+7. Invalid input (S1_Light set to -5)
+Error: S1_Light must be between 0 and 2000 lux, got -5.
+Screenshot: reports/app_screens/space_v0002_invalid_input.png
