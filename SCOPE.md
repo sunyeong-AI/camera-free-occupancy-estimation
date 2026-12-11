@@ -30,7 +30,7 @@ The protocol refits preprocessing and the locked model on Train + Validation, ex
 
 ## Deployment
 
-The default deployment is a local Gradio app for facility managers. The README provides installation and local run instructions. Each prediction must take under five seconds on a laptop CPU.
+The app is a Gradio page for facility managers, published on a public Hugging Face Space because the data is public: [ORCUNERCAN/camera-free-occupancy](https://huggingface.co/spaces/ORCUNERCAN/camera-free-occupancy). The same app also runs locally; the README provides installation and local run instructions. Each prediction must take under five seconds on a laptop CPU.
 
 ## Risks
 
