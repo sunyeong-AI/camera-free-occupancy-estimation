@@ -1,7 +1,7 @@
 """Gradio page for the camera-free occupancy estimate.
 
 $env:MODEL_ROOT = "registry"
-$env:MODEL_VERSION = "v0001"
+$env:MODEL_VERSION = "v0002"
 python app.py
 """
 
@@ -29,7 +29,8 @@ def build_app(predictor: Predictor, config: dict) -> gr.Interface:
         try:
             result = predictor.predict(dict(zip(columns, values, strict=True)))
         except InputError as error:
-            raise gr.Error(str(error)) from None  # a clear message, no traceback
+            # A clear message that stays until closed, not a traceback
+            raise gr.Error(str(error), duration=None) from None
         people = "person" if result["count"] == 1 else "people"
         summary = (
             f"Estimated occupancy: {result['count']} {people} "
@@ -64,7 +65,12 @@ def main() -> None:
         predictor = load_predictor(config=config)
     except (ModelNotFoundError, IntegrityError) as error:
         raise SystemExit(f"Occupancy app cannot start: {error}") from None
-    host = os.environ.get("HOST", config["app"]["host"])
+    # Hugging Face Spaces sets GRADIO_SERVER_NAME so the app accepts outside visits.
+    host = (
+        os.environ.get("HOST")
+        or os.environ.get("GRADIO_SERVER_NAME")
+        or config["app"]["host"]
+    )
     port = int(os.environ.get("PORT", config["app"]["port"]))
     print(
         f"Occupancy app: serving {predictor.metadata['version']} "
@@ -75,3 +81,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    
