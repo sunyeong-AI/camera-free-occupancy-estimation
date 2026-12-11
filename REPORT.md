@@ -29,6 +29,35 @@ Class imbalance explains the high Always-empty Accuracy. It missed all 782 occup
 
 Logistic Regression improved Macro F1 by 0.687140 and met the Validation Macro F1 and Recall targets. It predicted 3 people for 71 observations with 2 people. This all-sensor checkpoint converged in 47 iterations and produced identical predictions after reloading. The Validation record links the saved version and SHA-256. [Checkpoint Pipeline](registry/logistic-regression-b99d12e7e67543d2980afba48c2b9242/model.joblib)
 
+### Final test result (locked model, one-time test)
+
+The locked model is v0002, Logistic Regression on the four light readings only, refit on Train plus Validation (8,055 rows). It was scored once on the January test set of 2,045 rows.
+
+Verdict: feasible with conditions. Light alone does not give reliable counts on new January data as it stands. The locked model does not meet the study's own success bar on the test set (Macro F1 at least 0.80 and recall at least 0.70 for each occupant count). A reliable count would need more than light alone, or training data from more days.
+
+The row below is the one-time January test result, not Validation. The test set has no one-person rows, so recall for 1 person is N/A.
+
+| Model | Accuracy | Macro F1 | Recall 0 | Recall 1 | Recall 2 | Recall 3 | Record |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Locked final model (v0002, Logistic Regression, light only) | 88.26% | 0.547829 | 1.000000 | N/A | 0.408602 | 0.079602 | [Final test run](reports/final.json) |
+
+Accuracy looks high only because most test rows are empty rooms (1,751 of 2,045). Macro F1 weighs each count equally, so it shows the real picture.
+
+Confusion matrix, rows are actual counts and columns are predicted counts:
+
+| Actual \ Predicted | 0 | 1 | 2 | 3 |
+|---|---:|---:|---:|---:|
+| 0 | 1751 | 0 | 0 | 0 |
+| 1 | 0 | 0 | 0 | 0 |
+| 2 | 0 | 0 | 38 | 55 |
+| 3 | 184 | 0 | 1 | 16 |
+
+### Error analysis
+
+1. All ten worst errors are one burst: January 10, 2018, 3:25 to 3:30 p.m., three people in the room, predicted 0, error 3 each time. Light was low in that burst, about 108 to 115 in total across the four sensors, while occupied rooms on December 23 had 170 to 594. The pattern suggests the model reads a dim occupied room as empty. A later test across more days and lighting states would check this.
+2. The misses go one way for full rooms. The model never called an empty room occupied (0 false alarms in 1,751 empty rows), but it called 184 of 201 three-person rows empty, and 55 of 93 two-person rows were predicted as 3. Predictions on the test set bunch at 0 and 3 and rarely land on 2 (39 times in 2,045 rows). A count system that says "empty" when three people are present is the failure that matters most for real use.
+
 ## Team and sources
 
-Sunyeong Kim prepared the shared data and split code, baselines, and the sections above. ChatGPT (Codex) assisted with drafting, code review, and verification. [Dataset citation and licence](DATA.md#source-and-licence)
+Sunyeong Kim prepared the shared data and split code, baselines, and the sections above. Gaelle Rakotoarivony compared the models and sensor combinations, locked the final choice, and refit the model. Mehmet Orcun Ercan built the model registry, the Gradio app, and the deployment, including the public Space. Michael Yen ran the final test evaluation, wrote the error analysis, and integrated the report. ChatGPT (Codex) assisted Sunyeong with drafting, code review, and verification. [Dataset citation and licence](DATA.md#source-and-licence)
+
