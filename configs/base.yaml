@@ -99,6 +99,9 @@ app:
   host: 127.0.0.1
   port: 7860
   max_prediction_seconds: 5
+  # Public Hugging Face Space that serves the shipped version.
+  space_id: ORCUNERCAN/camera-free-occupancy
+  space_version: v0002
   # Accepted range for every column in a sensor group: [minimum, maximum].
   # The ranges are physically plausible values, wider than the training data.
   input_limits:

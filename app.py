@@ -13,6 +13,24 @@ from occupancy.config import load_config
 from occupancy.predictor import InputError, Predictor, load_predictor
 from occupancy.registry import IntegrityError, ModelNotFoundError
 
+try:  # Only on a Hugging Face ZeroGPU Space; not installed on a laptop.
+    import spaces
+
+    gpu_function = spaces.GPU
+except ImportError:
+
+    def gpu_function(function):
+        return function
+
+
+@gpu_function
+def zero_gpu_check() -> str:
+    """ZeroGPU Spaces must declare one GPU function at startup.
+
+    The model needs no GPU: every prediction runs on the CPU in estimate().
+    """
+    return "ok"
+
 
 def build_app(predictor: Predictor, config: dict) -> gr.Interface:
     example = config["app"]["example_input"]
