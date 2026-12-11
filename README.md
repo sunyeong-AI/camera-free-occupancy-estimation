@@ -50,6 +50,29 @@ Each command writes a new JSON record under `reports/`. Logistic Regression also
 
 Logistic Regression improved Macro F1 on the same 6,593 Validation rows. The saved model is for the checkpoint app. Per-class results and interpretation are in the technical report. [Checkpoint Pipeline](registry/logistic-regression-b99d12e7e67543d2980afba48c2b9242/model.joblib) · [Technical report](REPORT.md#baseline-and-final-results)
 
+## Run the app
+
+**Public Space (no installation):** [ORCUNERCAN/camera-free-occupancy](https://huggingface.co/spaces/ORCUNERCAN/camera-free-occupancy)
+
+To run it on a laptop, from the repository root with the Conda environment active:
+
+```powershell
+$env:MODEL_ROOT = "registry"
+$env:MODEL_VERSION = "v0002"
+python app.py
+```
+
+Then open http://127.0.0.1:7860. The CSV is not needed to serve predictions. `v0002` is the shipped model: Logistic Regression on the four light readings, refit on Train + Validation. `v0001` is the all-sensor checkpoint. If `MODEL_VERSION` is not set, the app serves the newest version. Each version folder in `registry/` has its `metadata.json` and `MODEL_CARD.md`.
+
+To refit the locked model and publish the app, with the CSV in place:
+
+```sh
+python -m occupancy.refit --model logistic_regression --sensors light
+python -m occupancy.publish_space
+```
+
+The refit command saves the next registry version with its metadata and model card; it never overwrites `v0002`. The publish command uploads the version named in `app.space_version` in `configs/base.yaml`. Publishing needs `hf auth login` on your own computer; never put a token in code. Deployment details, evidence and limits: [Deployment section](reports/member3_section.md) · [App check](reports/app_check.txt)
+
 ## Project layout
 
 ```text
@@ -57,10 +80,12 @@ SCOPE.md                  Research scope and success criteria
 DATA.md                   Data source, quality, and fixed split
 REPORT.md                 Technical report
 configs/base.yaml         Shared paths, seeds, split, features, and metrics
-occupancy/                Shared data, configuration, features, and baselines
-reports/                  Validation run records
-registry/                 Saved checkpoint Pipeline
-tests/                    Data, configuration, and baseline checks
+app.py                    Gradio app that serves one registry version
+occupancy/                Shared data, configuration, features, models, registry and app logic
+reports/                  Validation run records, report sections and app check
+registry/                 Saved models; v0001, v0002, ... have metadata and a model card
+space/                    README and requirements for the Hugging Face Space
+tests/                    Data, configuration, model, registry and app checks
 ```
 
 ## Development checks

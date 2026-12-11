@@ -92,3 +92,47 @@ models:
       epochs: 200
       batch_size: 64
       weight_decay: 0.0
+
+app:
+  # Defaults only. MODEL_ROOT and MODEL_VERSION in the environment override them.
+  model_version: latest
+  host: 127.0.0.1
+  port: 7860
+  max_prediction_seconds: 5
+  # Public Hugging Face Space that serves the shipped version.
+  space_id: ORCUNERCAN/camera-free-occupancy
+  space_version: v0002
+  # Accepted range for every column in a sensor group: [minimum, maximum].
+  # The ranges are physically plausible values, wider than the training data.
+  input_limits:
+    temperature: [0, 50]
+    light: [0, 2000]
+    sound: [0, 5]
+    co2: [250, 5000]
+    pir: [0, 1]
+  # Motion sensors report a flag, so their inputs must be exactly 0 or 1.
+  binary_groups: [pir]
+  units:
+    temperature: "°C"
+    light: lux
+    sound: V
+    co2: ppm
+    pir: 0 or 1
+  # One Training row with two occupants (2017-12-22 12:22:37), shown as defaults.
+  example_input:
+    S1_Temp: 25.69
+    S2_Temp: 28.13
+    S3_Temp: 25.13
+    S4_Temp: 26.0
+    S1_Light: 156
+    S2_Light: 244
+    S3_Light: 81
+    S4_Light: 63
+    S1_Sound: 1.53
+    S2_Sound: 0.37
+    S3_Sound: 0.18
+    S4_Sound: 0.08
+    S5_CO2: 645
+    S6_PIR: 1
+    S7_PIR: 0
+    
