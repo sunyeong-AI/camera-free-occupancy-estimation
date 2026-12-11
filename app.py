@@ -32,6 +32,12 @@ def zero_gpu_check() -> str:
     return "ok"
 
 
+def describe_time(seconds: float, limit: float) -> str:
+    """Say how long a prediction took and whether it met the time limit."""
+    verdict = "within" if seconds < limit else "over"
+    return f"answered in {seconds:.3f} s, {verdict} the {limit} s limit"
+
+
 def build_app(predictor: Predictor, config: dict) -> gr.Interface:
     example = config["app"]["example_input"]
     columns = predictor.columns
@@ -50,10 +56,10 @@ def build_app(predictor: Predictor, config: dict) -> gr.Interface:
             # A clear message that stays until closed, not a traceback
             raise gr.Error(str(error), duration=None) from None
         people = "person" if result["count"] == 1 else "people"
-        summary = (
-            f"Estimated occupancy: {result['count']} {people} "
-            f"(answered in {result['seconds']:.3f} s)"
-        )
+        timing = describe_time(result["seconds"], predictor.max_seconds)
+        if not result["within_time_limit"]:
+            gr.Warning(f"Slow prediction: {timing}.")
+        summary = f"Estimated occupancy: {result['count']} {people} ({timing})"
         scores = {
             f"{label} {'person' if label == 1 else 'people'}": p
             for label, p in result["probabilities"].items()
