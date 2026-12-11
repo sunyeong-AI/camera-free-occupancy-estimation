@@ -8,9 +8,11 @@ from pathlib import Path
 
 import pandas as pd
 
-from occupancy.config import load_config
-from occupancy.data import PROJECT_ROOT
+from occupancy.config import DEFAULT_CONFIG, load_config
 from occupancy.registry import load_version
+
+# The repository root; data.py is not needed (and not uploaded) to serve the app.
+PROJECT_ROOT = DEFAULT_CONFIG.parents[1]
 
 
 class InputError(ValueError):

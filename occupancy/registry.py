@@ -3,8 +3,8 @@
 import json
 import platform
 import re
-from datetime import UTC, datetime
-from hashlib import file_digest
+from datetime import datetime, timezone
+from hashlib import sha256
 from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 
@@ -36,8 +36,12 @@ class IntegrityError(Exception):
 
 
 def file_sha256(path: Path) -> str:
+    # Read in chunks; hashlib.file_digest needs Python 3.11 and the Space runs 3.10.
+    digest = sha256()
     with Path(path).open("rb") as source:
-        return file_digest(source, "sha256").hexdigest()
+        for chunk in iter(lambda: source.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def library_versions() -> dict:
@@ -85,7 +89,7 @@ def save_version(model, metadata: dict, registry: Path) -> Path:
 
     record = {
         "version": name,
-        "created_at_utc": datetime.now(UTC).isoformat(),
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),  # noqa: UP017
         **metadata,
         "model_sha256": file_sha256(model_path),
         "libraries": library_versions(),
