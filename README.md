@@ -63,6 +63,24 @@ python -m occupancy.train --model logistic_regression --sensors light --seed 42
 
 The first three commands save individual Validation records and a new summary CSV under `reports/`. The sensor comparison uses the matching Always-empty record from the baseline command. The training command saves its run record and a new version with metadata and a model card under `registry/candidates/`.
 
+## Final test
+
+The locked model is `v0002`, Logistic Regression on the four light readings only, refit on Train plus Validation. It was scored once on the January test set of 2,045 rows. The test set has no one-person rows, so recall for 1 person is N/A.
+
+| Model | Test Accuracy | Test Macro F1 | Recall 0 | Recall 1 | Recall 2 | Recall 3 | Record |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Locked final model (v0002, light only) | 88.26% | 0.547829 | 1.000000 | N/A | 0.408602 | 0.079602 | [Final test run](reports/final.json) |
+
+Verdict: feasible with conditions. Light alone does not meet the study's success bar on new January data. The ten worst errors are listed in [reports/error_analysis.csv](reports/error_analysis.csv). Full results, the confusion matrix, and the error analysis are in the [technical report](REPORT.md#baseline-and-final-results).
+
+The saved result came from this command, with the CSV in place:
+
+```sh
+python -m occupancy.evaluate --model-version v0002 --confirm-final-test
+```
+
+It refuses to overwrite `reports/final.json`, so the one-time test cannot be re-run by accident.
+
 ## Run the app
 
 **Public Space (no installation):** [ORCUNERCAN/camera-free-occupancy](https://huggingface.co/spaces/ORCUNERCAN/camera-free-occupancy)
