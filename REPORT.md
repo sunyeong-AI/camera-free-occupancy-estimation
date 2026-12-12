@@ -1,5 +1,9 @@
 # Camera-Free Room Occupancy Estimation: technical report
 
+## Summary
+
+Can cheap environmental sensors count the people in a room, without cameras? Using the public UCI Room Occupancy Estimation data (10,129 rows, one room, counts of 0 to 3), we tested every combination of the five sensor types and locked the smallest set that met our success bar on December validation data: Logistic Regression on light alone. Scored once on unseen January data, that locked model reached 88.26% accuracy but a Macro F1 of only 0.548, missing most occupied rows. Our verdict is feasible with conditions: counting without cameras looks workable, but light alone does not carry to a new month. A reliable system needs more than one sensor type, or training across more days and lighting, tested in the rooms where it will run.
+
 ## Problem and capstone link
 
 Facility managers need room counts to understand space use. This study asks which sensor types can estimate 0 to 3 occupants without cameras. Sensor and measurement counts serve as cost proxies for installation decisions. The project explores a possible Speer capstone. [Project scope](SCOPE.md)
@@ -16,6 +20,12 @@ Logistic Regression fits StandardScaler and the classifier on Train using 15 cur
 
 Validation guides selection and measures relative sensor loss before refitting. Repeated seeds measure model variability on this fixed split, but do not establish generalization to other dates or rooms. The locked model refits on Train plus Validation without gap rows. January Test has no 1-person cases, so 1-person Recall is N/A and four-class reliability remains unverified. [Evaluation rules](SCOPE.md#success)
 
+## Model comparison and sensor selection
+
+Gaelle compared three model families on all-sensor validation data. Logistic Regression reached Macro F1 0.921, Random Forest 0.888 (spread 0.018 across seeds), and a small PyTorch network 0.760 (spread 0.036). Two-person recall separated them further: 0.822 for Logistic Regression, 0.658 for Random Forest, and 0.624 for the PyTorch network. The simplest model was also the best, so Logistic Regression carried forward.
+
+She then tested all 31 non-empty combinations of the five sensor types on validation, three seeds each, reporting the mean and spread. Twelve combinations met every success criterion, and every one of them included light. Light alone reached Macro F1 0.999 with two-person recall 0.997. Light, light plus CO2, light plus PIR, and light plus sound tied within 0.001 of each other, so the minimum-sensor rule selected light alone. December 23, 2017 was the only validation day with people present, and on that day light alone scored 0.999 accuracy against 0.974 for all sensors. That single occupied day is the weakness behind the choice: light may have been tracking the lighting schedule rather than the people, and validation could not tell the difference. The locked choice, Logistic Regression on the four light readings, was refit on Train plus Validation as registry version v0002.
+
 ## Baseline and final results
 
 Both models used the same 6,593 Validation rows.
@@ -28,6 +38,8 @@ Both models used the same 6,593 Validation rows.
 Class imbalance explains the high Always-empty Accuracy. It missed all 782 occupied rows and had low Macro F1. Macro F1 weighs each class equally, and Recall shows which counts the model misses. Both runs produced identical predictions and metrics. [Run 2](reports/always_empty/5bfbcf69b9ff45c69f1c048eed0276b8.json)
 
 Logistic Regression improved Macro F1 by 0.687140 and met the Validation Macro F1 and Recall targets. It predicted 3 people for 71 observations with 2 people. This all-sensor checkpoint converged in 47 iterations and produced identical predictions after reloading. The Validation record links the saved version and SHA-256. [Checkpoint Pipeline](registry/logistic-regression-b99d12e7e67543d2980afba48c2b9242/model.joblib)
+
+The success bar was fixed before the final test and applied unchanged to it: Macro F1 at least 0.80 and better than the always-empty baseline, recall at least 0.70 for each occupant count, fewer than five sensor types, validation Macro F1 within 0.02 of the all-sensor model, and one prediction in under 5 seconds on a laptop CPU. The test rows were used once, at the end, for the locked model only. No retuning followed the result.
 
 ### Final test result (locked model, one-time test)
 
@@ -57,7 +69,25 @@ Confusion matrix, rows are actual counts and columns are predicted counts:
 1. All ten worst errors are one burst: January 10, 2018, 3:25 to 3:30 p.m., three people in the room, predicted 0, error 3 each time. Light was low in that burst, about 108 to 115 in total across the four sensors, while occupied rooms on December 23 had 170 to 594. The pattern suggests the model reads a dim occupied room as empty. A later test across more days and lighting states would check this.
 2. The misses go one way for full rooms. The model never called an empty room occupied (0 false alarms in 1,751 empty rows), but it called 184 of 201 three-person rows empty, and 55 of 93 two-person rows were predicted as 3. Predictions on the test set bunch at 0 and 3 and rarely land on 2 (39 times in 2,045 rows). A count system that says "empty" when three people are present is the failure that matters most for real use.
 
+## Deployment
+
+Orcun built the delivery side. Trained models live in a non-overwriting registry: each version gets its own numbered folder with the model file, metadata, and a model card written by code, so v0001 (the all-sensor checkpoint) and v0002 (the locked light-only refit) both remain available and unchanged. The Gradio app reads the locked model's feature columns, so it asks for exactly the inputs the model needs, validates them with clear error messages, and times every prediction. On the public Hugging Face Space, a sample prediction returned 2 people in 0.006 seconds, well inside the 5 second limit, and an invalid light value of -5 was rejected with a message naming the valid range. Every answer also states whether it landed within the 5 second limit. Screenshots of the app are in `reports/app_screens/`. [Public Space](https://huggingface.co/spaces/ORCUNERCAN/camera-free-occupancy)
+
+## Technical risks
+
+- One room, one lighting setup. Nothing here shows the model works in another room, building, or season.
+- Light is a confounded signal. It can track time of day, blinds, or a lighting schedule instead of people, which is the likely story behind the January failure.
+- Thin occupied data. December 23 was the only validation day with people, and the January test set has no one-person rows, so one-person counting is unverified.
+- Class imbalance. With 81.23% empty rows, accuracy flatters every model, including the always-empty baseline at 88.14%.
+- Manual ground truth and calibration. Counts were noted by hand and several sensors needed manual calibration, so label and sensor error are possible.
+- Privacy is reduced, not removed. There are no cameras, but a sound sensor in a real deployment would need care even if it only reports loudness.
+- Cost is a proxy only. Sensor and measurement counts stand in for installation cost; we did not measure actual savings.
+
+## Capstone plan
+
+This project is the preparation step for the team's capstone. Speer Technologies has agreed to be the industry partner, with Keegan Poulton as supervisor contact. On December 8, 2026, Speer proposed an AI-powered project scoping assistant for its Business Development team, flagging that sensitive client information is involved. The team is judging whether that proposal fits its capabilities and the capstone objectives before committing. The capstone form for the program coordinator still has to be completed once the scope is settled. The habits built here carry over directly: a fixed success bar set in advance, honest held-out testing, error analysis before claims, and a deployed prototype people can actually try.
+
 ## Team and sources
 
-Sunyeong Kim prepared the shared data and split code, baselines, and the sections above. Gaelle Rakotoarivony compared the models and sensor combinations, locked the final choice, and refit the model. Mehmet Orcun Ercan built the model registry, the Gradio app, and the deployment, including the public Space. Michael Yen ran the final test evaluation, wrote the error analysis, and integrated the report. ChatGPT (Codex) assisted Sunyeong with drafting, code review, and verification. [Dataset citation and licence](DATA.md#source-and-licence)
+Sunyeong Kim prepared the shared data and split code, baselines, and the sections above. Gaelle Rakotoarivony compared the models and sensor combinations, locked the final choice, and refit the model. Mehmet Orcun Ercan built the model registry, the Gradio app, and the deployment, including the public Space. Michael Yen ran the final test evaluation, wrote the error analysis, and integrated the report. ChatGPT (Codex) assisted Sunyeong with drafting, code review, and verification. Dataset: Singh, A. P., Jain, V., Chaudhari, S., Kraemer, F. A., Werner, S., and Garg, V. "Machine Learning-Based Occupancy Estimation Using Multivariate Sensor Nodes." IEEE Globecom Workshops, 2018. Data via the UCI Machine Learning Repository, Room Occupancy Estimation. [Dataset citation and licence](DATA.md#source-and-licence)
 
