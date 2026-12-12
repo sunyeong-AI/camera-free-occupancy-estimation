@@ -8,6 +8,7 @@ import joblib
 import numpy as np
 
 from occupancy.baseline import evaluate_predictions, save_run_record
+from occupancy.card import write_card
 from occupancy.compare import columns_for
 from occupancy.config import load_config
 from occupancy.data import PROJECT_ROOT, load_data, sha256_file
@@ -15,6 +16,7 @@ from occupancy.features import split_xy
 from occupancy.logistic_regression import fit_pipeline, save_pipeline
 from occupancy.pytorch_mlp import fit_network, load_network, save_network
 from occupancy.random_forest import fit_forest, save_forest
+from occupancy.registry import METADATA_FILE, library_versions
 from occupancy.split import split_data
 
 MODELS = ["logistic_regression", "random_forest", "pytorch_mlp"]
@@ -76,7 +78,10 @@ def run_training(model_name, groups, seed=None):
     )
 
     model_path = save_model(
-        model_name, model, config, PROJECT_ROOT / config["paths"]["registry"]
+        model_name,
+        model,
+        config,
+        PROJECT_ROOT / config["paths"]["registry"] / "candidates",
     )
     restored = load_model(model_name, model_path)
     if not np.array_equal(predicted, restored.predict(x_validation)):
@@ -107,6 +112,20 @@ def run_training(model_name, groups, seed=None):
             "metrics": metrics,
         },
     )
+    run = json.loads(record_path.read_text(encoding="utf-8"))
+    metadata = {
+        **run,
+        "version": run["model_version"],
+        "source_run_id": run["run_id"],
+        "stage": "validation_candidate",
+        "labels": config["target"]["labels"],
+        "libraries": library_versions(),
+        "test_metrics": None,
+    }
+    with (model_path.parent / METADATA_FILE).open("x", encoding="utf-8") as output:
+        json.dump(metadata, output, indent=2)
+        output.write("\n")
+    write_card(metadata, model_path.parent)
     return metrics, record_path, model_path
 
 

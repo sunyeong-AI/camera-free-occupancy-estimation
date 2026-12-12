@@ -50,6 +50,19 @@ Each command writes a new JSON record under `reports/`. Logistic Regression also
 
 Logistic Regression improved Macro F1 on the same 6,593 Validation rows. The saved model is for the checkpoint app. Per-class results and interpretation are in the technical report. [Checkpoint Pipeline](registry/logistic-regression-b99d12e7e67543d2980afba48c2b9242/model.joblib) · [Technical report](REPORT.md#baseline-and-final-results)
 
+## Compare models and sensors
+
+With the CSV in place, run these commands from the repository root:
+
+```sh
+python -m occupancy.compare
+python -m occupancy.sensors
+python -m occupancy.light_check
+python -m occupancy.train --model logistic_regression --sensors light --seed 42
+```
+
+The first three commands save individual Validation records and a new summary CSV under `reports/`. The sensor comparison uses the matching Always-empty record from the baseline command. The training command saves its run record and a new version with metadata and a model card under `registry/candidates/`.
+
 ## Run the app
 
 **Public Space (no installation):** [ORCUNERCAN/camera-free-occupancy](https://huggingface.co/spaces/ORCUNERCAN/camera-free-occupancy)
@@ -62,16 +75,21 @@ $env:MODEL_VERSION = "v0002"
 python app.py
 ```
 
-Then open http://127.0.0.1:7860. The CSV is not needed to serve predictions. `v0002` is the shipped model: Logistic Regression on the four light readings, refit on Train + Validation. `v0001` is the all-sensor checkpoint. If `MODEL_VERSION` is not set, the app serves the newest version. Each version folder in `registry/` has its `metadata.json` and `MODEL_CARD.md`.
+Then open http://127.0.0.1:7860. The CSV is not needed to serve predictions. `v0002` is the shipped model: Logistic Regression on the four light readings, refit on Train + Validation. `v0001` is the all-sensor checkpoint. If `MODEL_VERSION` is not set, the app serves the newest version. Numbered app versions and new candidate versions under `registry/candidates/` include `metadata.json` and `MODEL_CARD.md`.
 
-To refit the locked model and publish the app, with the CSV in place:
+To reproduce the locked refit in one command, with the CSV and its matching Validation record in place:
 
 ```sh
-python -m occupancy.refit --model logistic_regression --sensors light
+python -m occupancy.refit --model logistic_regression --sensors light --seed 42
+```
+
+This saves a new refit record and a new numbered Registry version with metadata and a model card. The local command above pins `v0002`. Publishing is a separate deployment step:
+
+```sh
 python -m occupancy.publish_space
 ```
 
-The refit command saves the next registry version with its metadata and model card; it never overwrites `v0002`. The publish command uploads the version named in `app.space_version` in `configs/base.yaml`. Publishing needs `hf auth login` on your own computer; never put a token in code. Deployment details, evidence and limits: [Deployment section](reports/member3_section.md) · [App check](reports/app_check.txt)
+The publish command uploads the version named in `app.space_version` in `configs/base.yaml`. Publishing needs `hf auth login` on your own computer; never put a token in code. Deployment details, evidence and limits: [Deployment section](reports/member3_section.md) · [App check](reports/app_check.txt)
 
 ## Project layout
 
