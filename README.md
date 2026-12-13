@@ -13,6 +13,10 @@ This project studies how facility managers can estimate room occupancy without c
 | Mehmet Ercan (`orcunercan`) | Model registry, Gradio app, and deployment |
 | Michael Yen (`n10046793`) | Final test evaluation, report integration, and delivery |
 
+## Demonstration video
+
+[Watch the demonstration video](https://huggingface.co/datasets/ORCUNERCAN/camera-free-occupancy-demo/resolve/main/AIGC5005_Demo.mp4) (10:59, opens without signing in). Every member presents the part they owned, in this order: Sunyeong Kim (problem, data, and baselines), Mehmet Ercan (the app on the public Space and the model registry), Miora Gaelle Rakotoarivony (model and sensor comparison and final model selection), and Michael Yen (final test, error analysis, risks, and capstone plan).
+
 ## Setup
 
 From a terminal with Conda available, run:
